@@ -2,15 +2,17 @@
 import { Model } from 'mongoose';
 import { USER_ROLE } from './user.constant';
 
+import { Types } from 'mongoose';
+
 export interface TUser {
-  _id: string;
+  _id: Types.ObjectId;
   firstName: string;
   lastName: string;
   email: string;
   password: string;
   needsPasswordChange: boolean;
   passwordChangedAt?: Date;
-  role:'superAdmin'| 'admin' | 'student' | 'faculty';
+  role:'superAdmin'| 'admin' | 'user';
   status: 'in-progress' | 'blocked';
   isDeleted: boolean;
 }

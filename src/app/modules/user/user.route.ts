@@ -9,16 +9,6 @@ import { upload } from '../../utils/sendImageToCloudinary';
 
 const router = express.Router();
 
-router.post(
-  '/create-student',
-  auth(USER_ROLE.admin,USER_ROLE.superAdmin),
-  upload.single('file'),
-  (req: Request, res: Response, next: NextFunction) => {
-    req.body = JSON.parse(req.body.data);
-    next()
-  },
-  UserControllers.createStudent,
-);
 
 
 
@@ -35,7 +25,7 @@ router.post(
 );
 router.get(
   '/me',
-  auth(USER_ROLE.admin,USER_ROLE.superAdmin,USER_ROLE.faculty,USER_ROLE.student),
+  auth(USER_ROLE.admin,USER_ROLE.superAdmin,USER_ROLE.user),
   UserControllers.getMe,
 );
 router.post(

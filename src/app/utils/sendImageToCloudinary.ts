@@ -20,11 +20,9 @@ export const sendImageToCloudinary = (imageName:string,path:string) => {
         resolve(result as UploadApiResponse)
         fs.unlink(path, (err) => {
           if (err) {
-            console.log(err);
+            // Log error appropriately or handle silently
           }
-          else {
-            console.log("file is deleted");
-          }
+          // Optionally handle successful deletion
         })
       })
       

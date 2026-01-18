@@ -107,7 +107,7 @@ const changePassword = async (
 
   await User.findOneAndUpdate(
     {
-      id: userData.userId,
+      _id: userData.userId,
       role: userData.role,
     },
     {
@@ -235,7 +235,7 @@ const resetPassword = async (payload:{email:string,newPassword:string,_id:string
 
   await User.findOneAndUpdate(
     {
-      id: decoded.userId,
+      _id: decoded.userId,
       role: decoded.role,
     },
     {
