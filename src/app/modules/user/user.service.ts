@@ -1,5 +1,4 @@
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import httpStatus from 'http-status';
 import mongoose from 'mongoose';
 import config from '../../config';
@@ -8,17 +7,12 @@ import { TAdmin } from '../Admin/admin.interface';
 import { Admin } from '../Admin/admin.model';
 import { TUser } from './user.interface';
 import { User } from './user.model';
-import {
-  generateAdminId,
-} from './user.utils';
 import { sendImageToCloudinary } from '../../utils/sendImageToCloudinary';
- 
-const createUserIntoDB=async (file:any,password: string, payload: any) => {
-    const result= await User.create(file,password,payload)
-    return result
-};
+import { Types } from 'mongoose';
 
-const createAdminIntoDB = async (file:any,password: string, payload: TAdmin) => {
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const createAdminIntoDB = async (file: any, password: string, payload: TAdmin) => {
   // create a user object
   const userData: Partial<TUser> = {};
 
@@ -33,14 +27,12 @@ const createAdminIntoDB = async (file:any,password: string, payload: TAdmin) => 
 
   try {
     session.startTransaction();
-    //set  generated id
-    userData.id = await generateAdminId();
 
     if (file) {
-      
-      const imageName = `${userData.id}${payload?.name?.firstName}`
+
+      const imageName = `${Date.now()}_${Math.floor(Math.random() * 1000000)}_${payload?.name?.firstName}`
       const path = file?.path;
-    const {secure_url} = await sendImageToCloudinary(imageName,path)as any
+    const {secure_url} = await sendImageToCloudinary(imageName,path) as { secure_url: string }
     payload.profileImg=secure_url
 
     }
@@ -53,8 +45,7 @@ const createAdminIntoDB = async (file:any,password: string, payload: TAdmin) => 
     if (!newUser.length) {
       throw new AppError(httpStatus.BAD_REQUEST, 'Failed to create admin');
     }
-    // set id , _id as user
-    payload.id = newUser[0].id;
+    // set _id as user
     payload.user = newUser[0]._id; //reference _id
     // create a admin (transaction-2)
     const newAdmin = await Admin.create([payload], { session });
@@ -67,28 +58,31 @@ const createAdminIntoDB = async (file:any,password: string, payload: TAdmin) => 
     await session.endSession();
 
     return newAdmin;
-  } catch (err: any) {
+  } catch (err) {
     await session.abortTransaction();
     await session.endSession();
-    throw new Error(err);
+    throw new Error(err as string);
   }
 };
 const getMe = async (userId:string,role:string) => {
-  
-  const result = await User.findOne({id:userId,role:role})
+
+  const result = await User.findOne({_id:userId,role:role})
 
 
 return result
 }
 const changeStatus = async (id: string, payload: { status: string }) => {
-  const result = await User.findByIdAndUpdate(id, payload, {
-    new:true
-  })
-  return result
+  const result = await User.findByIdAndUpdate(
+    new Types.ObjectId(id),
+    payload,
+    {
+      new: true
+    }
+  );
+  return result;
 }
 
 export const UserServices = {
-  createUserIntoDB,
   createAdminIntoDB,
   getMe,
   changeStatus

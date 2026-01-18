@@ -67,8 +67,8 @@ const refreshToken = catchAsync(async (req:Request, res:Response) => {
   });
 });
 const forgetPassword = catchAsync(async (req:Request, res:Response) => {
-  const userId = req.body.id;
-  const result = await AuthServices.forgetPassword(userId);
+  const email = req.body.email;
+  const result = await AuthServices.forgetPassword(email);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

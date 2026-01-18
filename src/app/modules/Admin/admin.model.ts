@@ -23,11 +23,6 @@ const userNameSchema = new Schema<TUserName>({
 
 const adminSchema = new Schema<TAdmin, AdminModel>(
   {
-    id: {
-      type: String,
-      required: [true, 'ID is required'],
-      unique: true,
-    },
     user: {
       type: Schema.Types.ObjectId,
       required: [true, 'User id is required'],
@@ -118,7 +113,7 @@ adminSchema.pre('aggregate', function (next) {
 
 //checking if user is already exist!
 adminSchema.statics.isUserExists = async function (id: string) {
-  const existingUser = await Admin.findOne({ id });
+  const existingUser = await Admin.findById(id);
   return existingUser;
 };
 
